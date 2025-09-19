@@ -1,0 +1,14 @@
+---
+- name: Setup Monitoring Stack
+  hosts: monitoring
+  become: yes
+  vars:
+    graylog_host: "{{ hostvars[groups['monitoring'][0]].ansible_host }}"  # Graylog 수신지
+    graylog_web_port: 9000
+    graylog_syslog_port: 1514
+  roles:
+    - common
+    - mongodb
+    - elasticsearch
+    - graylog
+

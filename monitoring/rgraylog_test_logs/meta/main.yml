@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  namespace: cong-0306 
+  role_name: rgraylog_test_logs
+  author: kim soo min
+  description: Send random syslog messages to Graylog for testing
+  license: MIT
+  min_ansible_version: "2.12"
+  platforms:
+    - name: EL
+      versions: ["8", "9"]
+  galaxy_tags: [graylog, testing, syslog]
+dependencies: []
+version: "1.0.0"
+

@@ -1,0 +1,62 @@
+---
+- name: Ensure /root/bin directory exists
+  ansible.builtin.file:
+    path: /root/bin
+    state: directory
+    owner: root
+    group: root
+    mode: '0700'
+
+- name: Deploy msg3.sh script
+  ansible.builtin.copy:
+    dest: /root/bin/msg3.sh
+    content: |
+      #!/bin/bash
+
+      IP1=192.168.10.10
+      PORT1=1514
+
+      while true
+      do
+        facility_num="$(expr $RANDOM % 3)"
+        case $facility_num in
+          0) facility="user" ;;
+          1) facility="local0" ;;
+          2) facility="kern" ;;
+          *) exit 1 ;;
+        esac
+
+        level_num="$(expr $RANDOM % 3)"
+        case $level_num in
+          0) level="notice" ;;
+          1) level="warn" ;;
+          2) level="crit" ;;
+          *) exit 2 ;;
+        esac
+
+        msg_num="$(expr $RANDOM % 3)"
+        case $msg_num in
+          0) msg="hello graylog server($RANDOM) from 192.168.10.10" ;;
+          1) msg="test graylog server($RANDOM) from 192.168.10.10" ;;
+          2) msg="**^^** graylog server($RANDOM) from 192.168.10.10" ;;
+          *) exit 3 ;;
+        esac
+
+        logger -n $IP1 -P $PORT1 -d -p "$facility.$level" "$msg"
+        sleep $(expr $RANDOM % 10)
+      done
+    owner: root
+    group: root
+    mode: '0700'
+
+- name: Ensure msg3.sh is executable
+  ansible.builtin.file:
+    path: /root/bin/msg3.sh
+    mode: '0700'
+    state: file
+
+- name: Run msg3.sh script in background
+  ansible.builtin.shell: "nohup /root/bin/msg3.sh &"
+  args:
+    executable: /bin/bash
+
